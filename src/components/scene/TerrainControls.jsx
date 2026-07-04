@@ -131,6 +131,17 @@ export function TerrainControls({
             onChange={(v) => onChange({ ...config, wireframe: v })}
           />
         </div>
+
+        {/* Seamless Tiling toggle — shown only for Perlin source */}
+        {config.source === 'perlin' && (
+          <div style={{ marginTop: '12px' }}>
+            <Toggle
+              label="Seamless Tiling"
+              checked={config.tileable || false}
+              onChange={(v) => onChange({ ...config, tileable: v })}
+            />
+          </div>
+        )}
         
         {/* Action buttons */}
         <div style={{ marginTop: '16px', display: 'flex', gap: '8px' }}>

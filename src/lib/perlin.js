@@ -1,4 +1,3 @@
-// Perlin Noise implementation with FBM support
 // Based on classic Perlin noise algorithm
 
 function fade(t) {
@@ -138,12 +137,55 @@ export function createPerlin(seed) {
     
     return total / maxValue;
   }
+
+
+  function tileableFbm2(x, z, tileSize, freq, octaves, persistence = 0.5, lacunarity = 2.0) {
+    const halfSize = tileSize / 2;
+    // Normalise world coords to [0, 1]
+    const u = (x + halfSize) / tileSize;
+    const v = (z + halfSize) / tileSize;
+
+    const TWO_PI = Math.PI * 2;
+
+    const baseR = (tileSize * freq) / TWO_PI;  // per-octave multiplier starts at 1
+
+    let total = 0;
+    let octaveFreq = 1;   // octave frequency multiplier — grows by lacunarity each step
+    let amplitude = 1;
+    let maxValue = 0;
+
+    for (let i = 0; i < octaves; i++) {
+      // Scale radius with the octave multiplier to match how fbm2 scales frequency
+      const r = baseR * octaveFreq;
+
+      const angleU = u * TWO_PI;
+      const angleV = v * TWO_PI;
+
+      const cx = r * Math.cos(angleU);
+      const sx = r * Math.sin(angleU);
+      const cz = r * Math.cos(angleV);
+      const sz = r * Math.sin(angleV);
+
+      // Two interleaved 3D samples averaged — removes directional bias
+      const s1 = perlin3(cx, sx, cz);
+      const s2 = perlin3(sz, cx, sx);
+      const sample = (s1 + s2) * 0.5;
+
+      total += sample * amplitude;
+      maxValue += amplitude;
+      amplitude *= persistence;
+      octaveFreq *= lacunarity;
+    }
+
+    return maxValue > 0 ? total / maxValue : 0;
+  }
   
   return {
     perlin2,
     perlin3,
     fbm2,
-    fbm3
+    fbm3,
+    tileableFbm2
   };
 }
 

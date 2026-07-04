@@ -42,7 +42,8 @@ export function StudioProvider({ children }) {
     octaves: 4,
     colorPreset: 'grass',
     seed: Math.floor(Math.random() * 65536),
-    wireframe: false
+    wireframe: false,
+    tileable: false   // opt-in seamless tiling (perlin source only)
   });
   
   // Primitive config
